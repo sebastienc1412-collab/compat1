@@ -1,13 +1,15 @@
+
 name: Build Mod
 
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:   # permet de lancer la compilation manuellement
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,16 +20,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
+      - name: Install Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
 
       - name: Build with Gradle
         run: |
-          # On génère le wrapper si besoin
           if [ ! -f gradlew ]; then
             gradle wrapper --gradle-version 8.8
           fi
           chmod +x gradlew
+          ./gradlew --version
           ./gradlew build --no-daemon
 
       - name: Upload the jar
